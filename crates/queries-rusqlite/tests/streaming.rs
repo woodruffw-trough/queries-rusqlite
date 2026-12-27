@@ -1,7 +1,7 @@
 //! Lazy execution and iteration over prepared queries.
 
 use queries_rusqlite::{Query, queries};
-use rusqlite::types::ToSqlOutput;
+use rusqlite::types::Assign;
 use rusqlite::{Connection, Error, Result, ToSql};
 
 type NumberQuery<'conn> = Query<'conn, (i64,)>;
@@ -9,7 +9,7 @@ type NumberQuery<'conn> = Query<'conn, (i64,)>;
 struct Unbindable;
 
 impl ToSql for Unbindable {
-    fn to_sql(&self) -> Result<ToSqlOutput<'_>> {
+    fn to_sql(&self, _assign: Assign<'_>) -> Result<()> {
         Err(Error::ToSqlConversionFailure(Box::new(
             std::io::Error::other("parameter conversion failed"),
         )))
