@@ -1,7 +1,7 @@
 //! Query results, row mapping, and parameter binding.
 
 use queries_rusqlite::{FromRow, queries};
-use rusqlite::types::{FromSql, FromSqlResult, ToSqlOutput, ValueRef};
+use rusqlite::types::{Assign, FromSql, FromSqlResult, ValueRef};
 use rusqlite::{Connection, Error, Result, Row, ToSql};
 
 #[derive(Debug, PartialEq, FromRow)]
@@ -32,8 +32,8 @@ struct Keyword {
 struct Identifier(i64);
 
 impl ToSql for Identifier {
-    fn to_sql(&self) -> Result<ToSqlOutput<'_>> {
-        Ok(self.0.into())
+    fn to_sql(&self, assign: Assign<'_>) -> Result<()> {
+        self.0.to_sql(assign)
     }
 }
 
@@ -46,7 +46,7 @@ impl FromSql for Identifier {
 struct Unbindable;
 
 impl ToSql for Unbindable {
-    fn to_sql(&self) -> Result<ToSqlOutput<'_>> {
+    fn to_sql(&self, _assign: Assign<'_>) -> Result<()> {
         Err(Error::ToSqlConversionFailure(Box::new(
             std::io::Error::other("parameter conversion failed"),
         )))
